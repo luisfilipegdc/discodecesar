@@ -134,16 +134,54 @@
     margin: clamp(30px, 5vw, 54px) 0;
   }
 
-  /* ---------- palco ---------- */
+  /* ---------- palco ----------
+     No desktop: disco à esquerda, leitura e controles empilhados à direita.
+     No celular: leitura primeiro, disco no meio, controles embaixo — assim
+     o texto decifrado fica sempre à vista de quem está girando o disco. */
   .stage {
     display: grid;
     grid-template-columns: minmax(300px, 1.05fr) minmax(280px, .95fr);
-    gap: clamp(24px, 4vw, 48px);
+    grid-template-areas:
+      "disco topo"
+      "disco baixo";
+    gap: 22px clamp(24px, 4vw, 48px);
     align-items: start;
   }
-  @media (max-width: 860px) { .stage { grid-template-columns: 1fr; } }
+  .topo { grid-area: topo; }
+  .disc-holder { grid-area: disco; position: relative; }
+  .baixo { grid-area: baixo; }
 
-  .disc-holder { position: relative; }
+  @media (max-width: 860px) {
+    .stage {
+      grid-template-columns: 1fr;
+      grid-template-areas: "topo" "disco" "baixo";
+    }
+    .disc-holder { max-width: min(320px, 78vw); margin: 4px auto 0; }
+  }
+
+  .legenda {
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.7;
+    letter-spacing: .06em;
+    color: var(--muted);
+    margin: 14px 0 0;
+    text-align: center;
+  }
+  .legenda strong { color: var(--text); font-weight: 400; }
+  .pino {
+    display: inline-block;
+    width: 0; height: 0;
+    margin-right: 3px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    vertical-align: 1px;
+  }
+  .pino-a { border-top: 8px solid var(--azul-claro); }
+  .pino-g { border-bottom: 8px solid var(--azul); }
+  @media (prefers-color-scheme: dark) { .pino-g { border-bottom-color: #7fb2d6; } }
+  :root[data-theme="dark"] .pino-g { border-bottom-color: #7fb2d6; }
+  :root[data-theme="light"] .pino-g { border-bottom-color: var(--azul); }
 
   svg.disc {
     width: 100%;
@@ -178,7 +216,14 @@
   .aro { fill: none; stroke: var(--ink); stroke-width: 2.4; }
   .raio { stroke: var(--azul-claro); stroke-width: 3; opacity: 0; transition: opacity .18s ease; }
   .raio.aceso { opacity: .85; }
+  .halo { fill: none; stroke: var(--azul-claro); stroke-width: 4; opacity: 0; transform-box: view-box; transform-origin: 300px 300px; }
+  svg.disc.resolvido .halo { animation: halo 1.05s ease-out 2; }
+  @keyframes halo {
+    from { opacity: .85; transform: scale(.97); }
+    to   { opacity: 0;   transform: scale(1.07); }
+  }
   .marca { fill: var(--azul-claro); }
+  .marca-int { fill: var(--azul); stroke: var(--clay); stroke-width: 1.5; }
 
   .miolo-chave {
     font-family: var(--display);
@@ -287,6 +332,21 @@
     transition: border-color .25s ease, background .25s ease, color .25s ease;
   }
   .leitura.certo { border-color: var(--certo); background: var(--certo-fundo); color: var(--certo); }
+  .leitura.certo { animation: acertou .7s cubic-bezier(.2, 1.3, .35, 1); }
+  @keyframes acertou {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.035); }
+    100% { transform: scale(1); }
+  }
+  /* revelação letra a letra: o texto se refaz da esquerda para a direita */
+  .leitura .ch {
+    display: inline-block;
+    white-space: pre;
+    opacity: 0;
+    transform: translateY(-.28em) rotateX(70deg);
+    animation: virar .42s cubic-bezier(.2, .9, .25, 1) forwards;
+  }
+  @keyframes virar { to { opacity: 1; transform: none; } }
 
   .aviso {
     font-family: var(--mono);
@@ -366,9 +426,39 @@
     color: var(--muted);
   }
 
+  /* ---------- telas grandes: projeção e TV ---------- */
+  @media (min-width: 1600px) {
+    body { font-size: 19px; }
+    .wrap { max-width: 1460px; }
+    .leitura { font-size: clamp(26px, 1.9vw, 38px); }
+    .bloco .g, .bloco .g-btn { width: 34px; height: 42px; }
+    .bloco .espaco { width: 18px; height: 42px; }
+    .bloco .pont { font-size: 28px; line-height: 42px; }
+    .rotulo, label, button { font-size: 13px; }
+    .legenda, .em-letras, .aviso { font-size: 13px; }
+  }
+
+  /* Numa TV (tela larga e baixa) o palco inteiro tem de caber sem rolagem:
+     a abertura encolhe e o disco entra num teto de altura. */
+  @media (min-width: 1400px) and (max-height: 1250px) {
+    .wrap { padding-top: 30px; padding-bottom: 36px; }
+    h1 { font-size: clamp(38px, 4vw, 62px); margin-bottom: 10px; }
+    .eyebrow { margin-bottom: 8px; }
+    .lead { font-size: 17px; max-width: 46em; }
+    .rule { margin: 22px 0; }
+    .stage { gap: 14px clamp(24px, 3vw, 44px); }
+    .disc-holder { max-width: min(520px, 46vh); }
+    .bloco { min-height: 84px; padding: 12px 14px; }
+    .leitura { min-height: 64px; padding: 12px 14px; }
+    .painel { gap: 14px; }
+    .campo + .campo, .campo + .botoes, .botoes + .campo { margin-top: 14px; }
+    .legenda { margin-top: 10px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #anel-interno, .raio { transition-duration: .01ms; }
-    .bloco .g, .bloco .pont { animation-duration: .01ms; }
+    .bloco .g, .bloco .pont, .leitura .ch { animation-duration: .01ms; }
+    .leitura.certo, svg.disc.resolvido .halo { animation: none; }
   }
 </style>
 
@@ -389,26 +479,56 @@
   <hr class="rule" />
 
   <div class="stage">
-    <div class="disc-holder">
-      <svg class="disc" id="disco" viewBox="0 0 600 600" role="img"
-           aria-label="Disco de César: anel externo com as letras A a Z e anel interno de glifos, girável"
-           tabindex="0"></svg>
-    </div>
-
-    <div class="painel">
+    <!-- ---------- o que se lê: no celular fica acima do disco ---------- -->
+    <div class="topo painel">
       <div class="modos" role="group" aria-label="Modo de uso">
         <button type="button" id="modo-decifrar" aria-pressed="true">Decifrar</button>
         <button type="button" id="modo-cifrar" aria-pressed="false">Criar mensagem</button>
       </div>
 
-      <!-- ---------------- modo decifrar ---------------- -->
-      <div id="painel-decifrar" class="painel">
+      <div id="topo-decifrar" class="painel">
         <div class="campo">
           <span class="rotulo">Mensagem recebida</span>
           <div class="bloco" id="cifrada" aria-live="polite"></div>
           <p class="em-letras" id="cifrada-letras"></p>
         </div>
 
+        <div class="campo">
+          <span class="rotulo">Leitura</span>
+          <div class="leitura" id="leitura" aria-live="polite"></div>
+          <p class="aviso" id="aviso"></p>
+        </div>
+      </div>
+
+      <div id="topo-cifrar" class="painel oculto">
+        <div class="campo">
+          <label for="mensagem">Mensagem em português</label>
+          <textarea id="mensagem" spellcheck="false">O tesouro esta na biblioteca</textarea>
+        </div>
+
+        <div class="campo">
+          <span class="rotulo">Sai em símbolos</span>
+          <div class="bloco" id="cifra-saida" aria-live="polite"></div>
+          <p class="em-letras" id="cifra-letras"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- o disco ---------- -->
+    <div class="disc-holder">
+      <svg class="disc" id="disco" viewBox="0 0 600 600" role="img"
+           aria-label="Disco de César: anel externo com as letras A a Z, marcado no A, e anel interno de glifos marcado no glifo 1. Gire o anel interno."
+           tabindex="0"></svg>
+      <p class="legenda">
+        <span class="pino pino-a" aria-hidden="true"></span> marca do <strong>A</strong>, fixa ·
+        <span class="pino pino-g" aria-hidden="true"></span> marca do <strong>glifo 1</strong>, gira junto —
+        a distância entre as duas é a chave.
+      </p>
+    </div>
+
+    <!-- ---------- os controles ---------- -->
+    <div class="baixo painel">
+      <div id="baixo-decifrar" class="painel">
         <div class="campo">
           <div class="chave-linha">
             <span class="rotulo">Posição do disco</span>
@@ -419,12 +539,6 @@
             <button type="button" id="girar-mais" class="icone" aria-label="Girar um passo para frente">Girar ►</button>
             <button type="button" id="revelar">Entregar a chave</button>
           </div>
-        </div>
-
-        <div class="campo">
-          <span class="rotulo">Leitura</span>
-          <div class="leitura" id="leitura" aria-live="polite"></div>
-          <p class="aviso" id="aviso"></p>
         </div>
 
         <div class="botoes">
@@ -438,13 +552,7 @@
         </div>
       </div>
 
-      <!-- ---------------- modo criar mensagem ---------------- -->
-      <div id="painel-cifrar" class="painel oculto">
-        <div class="campo">
-          <label for="mensagem">Mensagem em português</label>
-          <textarea id="mensagem" spellcheck="false">O tesouro esta na biblioteca</textarea>
-        </div>
-
+      <div id="baixo-cifrar" class="painel oculto">
         <div class="campo">
           <div class="chave-linha">
             <span class="rotulo">Chave</span>
@@ -455,12 +563,6 @@
             <button type="button" id="girar-mais-c" class="icone" aria-label="Girar um passo para frente">Girar ►</button>
             <button type="button" id="sortear-chave">Sortear chave</button>
           </div>
-        </div>
-
-        <div class="campo">
-          <span class="rotulo">Sai em símbolos</span>
-          <div class="bloco" id="cifra-saida" aria-live="polite"></div>
-          <p class="em-letras" id="cifra-letras"></p>
         </div>
 
         <div class="botoes">
@@ -609,6 +711,15 @@
     }
 
     anelInterno.appendChild(el('circle', { class: 'miolo', cx: CX, cy: CY, r: R_INT_DENTRO - 4 }));
+
+    // Marca do anel de dentro, presa ao glifo 1: gira junto com o anel.
+    // Encostada na marca do A, o giro é 0; a distância entre as duas é a chave.
+    anelInterno.appendChild(el('path', {
+      class: 'marca-int',
+      d: 'M' + CX + ',' + (CY - R_INT_DENTRO + 2) +
+         ' L' + (CX + 11) + ',' + (CY - R_INT_DENTRO + 24) +
+         ' L' + (CX - 11) + ',' + (CY - R_INT_DENTRO + 24) + ' Z'
+    }));
     svg.appendChild(anelInterno);
 
     raio.setAttribute('x1', CX); raio.setAttribute('y1', CY - R_INT_DENTRO + 8);
@@ -622,9 +733,11 @@
     rot.textContent = 'PASSOS';
     svg.appendChild(rot);
 
-    // marca de leitura no topo
-    svg.appendChild(el('path', { class: 'marca', d: 'M300,10 L312,-12 L288,-12 Z' }));
-    svg.appendChild(el('path', { class: 'marca', d: 'M292,4 L308,4 L300,20 Z' }));
+    // Marca do anel de fora, fixa sobre o A: é por ela que se lê o alinhamento.
+    svg.appendChild(el('path', { class: 'marca', d: 'M286,2 L314,2 L300,28 Z' }));
+
+    // Anel que pulsa quando a mensagem cai.
+    svg.appendChild(el('circle', { class: 'halo', cx: CX, cy: CY, r: R_EXT_FORA + 3 }));
   }
 
   montar();
@@ -675,9 +788,64 @@
   }
 
   function definirChave(k, animar) {
+    pararGiro();
     chave = ((k % N) + N) % N;
     aplicarChave(animar !== false);
     render();
+  }
+
+  // Giro conduzido: o anel roda de verdade, varrendo as posições uma a uma,
+  // e a leitura embaralha junto até assentar. É o momento para a turma ver.
+  var quadroGiro = null, emGiro = false;
+
+  function pararGiro() {
+    if (quadroGiro !== null) {
+      cancelAnimationFrame(quadroGiro);
+      // Congela no ângulo do passo atual, sem transição: senão o próximo giro
+      // sairia desfazendo as voltas já dadas, de trás para frente.
+      anelInterno.classList.add('livre');
+      anelInterno.style.transform = 'rotate(' + (chave * PASSO) + 'deg)';
+      void anelInterno.getBoundingClientRect();
+    }
+    quadroGiro = null;
+    emGiro = false;
+    anelInterno.classList.remove('livre');
+  }
+
+  function girarPara(destino, opc) {
+    opc = opc || {};
+    pararGiro();
+    destino = ((destino % N) + N) % N;
+    var passos = ((destino - chave) % N + N) % N + (opc.voltas || 0) * N;
+    if (reduzir || passos === 0) {
+      definirChave(destino);
+      if (!reduzir) mostrarLeitura(true);
+      return;
+    }
+    var dur = opc.duracao || Math.max(1100, Math.min(3800, passos * 115));
+    var angInicial = chave * PASSO;
+    var inicio = null;
+    emGiro = true;
+    anelInterno.classList.add('livre');
+
+    quadroGiro = requestAnimationFrame(function quadro(t) {
+      if (inicio === null) inicio = t;
+      var u = Math.min(1, (t - inicio) / dur);
+      var e = 1 - Math.pow(1 - u, 3);                 // arranca solto, encosta devagar
+      var ang = angInicial + passos * PASSO * e;
+      anelInterno.style.transform = 'rotate(' + ang + 'deg)';
+      var k = ((Math.round(ang / PASSO) % N) + N) % N;
+      if (k !== chave) { chave = k; mostrarPosicao(); render(); }
+      if (u < 1) { quadroGiro = requestAnimationFrame(quadro); return; }
+
+      quadroGiro = null;
+      emGiro = false;
+      chave = destino;
+      anelInterno.style.transform = 'rotate(' + (destino * PASSO) + 'deg)';
+      requestAnimationFrame(function () { anelInterno.classList.remove('livre'); });
+      mostrarPosicao();
+      if (modo === 'decifrar') mostrarLeitura(true); else render();
+    });
   }
 
   function anguloDoEvento(ev) {
@@ -689,6 +857,7 @@
 
   svg.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
+    pararGiro();
     arrastando = true;
     svg.classList.add('dragging');
     svg.setPointerCapture(ev.pointerId);
@@ -838,7 +1007,34 @@
     });
   }
 
-  function mostrarLeitura() {
+  // Uma volta de luz pelo anel externo: o disco comemora quando a mensagem cai.
+  function voltaDeVitoria() {
+    for (var i = 0; i < N; i++) {
+      (function (idx) {
+        timers.push(setTimeout(function () {
+          celulas[idx].classList.add('aceso');
+          letrasTxt[idx].classList.add('aceso');
+          timers.push(setTimeout(function () {
+            celulas[idx].classList.remove('aceso');
+            letrasTxt[idx].classList.remove('aceso');
+          }, 320));
+        }, idx * 34));
+      })(i);
+    }
+  }
+
+  function celebrar() {
+    if (reduzir) return;
+    svg.classList.remove('resolvido');
+    void svg.getBoundingClientRect();        // reinicia a animação do halo
+    svg.classList.add('resolvido');
+    timers.push(setTimeout(function () { svg.classList.remove('resolvido'); }, 2200));
+    voltaDeVitoria();
+  }
+
+  var acertouAntes = false;
+
+  function mostrarLeitura(animarLetras) {
     if (!cifra.length) {
       elLeitura.textContent = '';
       var v = document.createElement('span');
@@ -848,16 +1044,36 @@
       elLeitura.classList.remove('certo');
       elAviso.textContent = '';
       elAviso.classList.remove('certo');
+      acertouAntes = false;
       return;
     }
     var txt = lerCifra();
-    elLeitura.textContent = txt;
-    var acertou = respostaCerta !== null && txt === normalizar(respostaCerta);
+    // durante um giro conduzido a leitura só embaralha; o veredito fica para o fim
+    var acertou = !emGiro && respostaCerta !== null && txt === normalizar(respostaCerta);
+    // o momento do acerto sempre ganha a revelação, mesmo girando de um em um
+    if (acertou && !acertouAntes) animarLetras = true;
+
+    if (animarLetras && !reduzir) {
+      elLeitura.textContent = '';
+      for (var i = 0; i < txt.length; i++) {
+        var s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = txt[i];
+        s.style.animationDelay = (i * 26) + 'ms';
+        elLeitura.appendChild(s);
+      }
+    } else {
+      elLeitura.textContent = txt;
+    }
+
     elLeitura.classList.toggle('certo', acertou);
     elAviso.classList.toggle('certo', acertou);
     if (acertou) elAviso.textContent = 'Decifrado — a chave era ' + chave + ' passo(s).';
     else if (respostaCerta !== null) elAviso.textContent = 'Ainda embaralhado. Continue girando: são 26 posições.';
     else elAviso.textContent = 'Gire até as palavras fazerem sentido.';
+
+    if (acertou && !acertouAntes) celebrar();
+    acertouAntes = acertou;
   }
 
   function atualizarRecebida(animar) {
@@ -882,6 +1098,8 @@
     chave = 0;
     aplicarChave(false);
     carregarCifra(textoParaCifra(frase, k), frase, k);
+    // uma volta completa enquanto os glifos entram: o disco "embaralha" à vista
+    girarPara(0, { voltas: 1, duracao: 1900 });
   }
 
   // ---------- modo criar mensagem ----------
@@ -925,6 +1143,7 @@
     aplicarChave(false);
     carregarCifra(letrasParaCifra(dados.c), dados.r || null,
                   typeof dados.k === 'number' ? dados.k : undefined);
+    girarPara(0, { voltas: 1, duracao: 1900 });
     return true;
   }
 
@@ -973,8 +1192,10 @@
     var dec = novo === 'decifrar';
     btDecifrar.setAttribute('aria-pressed', String(dec));
     btCifrar.setAttribute('aria-pressed', String(!dec));
-    document.getElementById('painel-decifrar').classList.toggle('oculto', !dec);
-    document.getElementById('painel-cifrar').classList.toggle('oculto', dec);
+    document.getElementById('topo-decifrar').classList.toggle('oculto', !dec);
+    document.getElementById('baixo-decifrar').classList.toggle('oculto', !dec);
+    document.getElementById('topo-cifrar').classList.toggle('oculto', dec);
+    document.getElementById('baixo-cifrar').classList.toggle('oculto', dec);
     limparTudo();
     render();
   }
@@ -995,7 +1216,8 @@
       elAviso.textContent = 'Esta mensagem foi digitada à mão — não há chave guardada.';
       return;
     }
-    definirChave(chaveSecreta);
+    // varre o alfabeto inteiro antes de assentar: dá tempo de a turma ver
+    girarPara(chaveSecreta, { voltas: 1 });
   });
 
   document.getElementById('abrir-teclado').addEventListener('click', function () {
@@ -1015,7 +1237,7 @@
   document.getElementById('sortear-chave').addEventListener('click', function () {
     var k = chave;
     while (k === chave) k = Math.floor(Math.random() * N);
-    definirChave(k);
+    girarPara(k, { voltas: 1, duracao: 1700 });
   });
 
   document.getElementById('mensagem').addEventListener('input', function () {
@@ -1031,6 +1253,7 @@
     chave = 0;
     aplicarChave(false);
     carregarCifra(tokens, txt, k);
+    girarPara(0, { voltas: 1, duracao: 1900 });
   });
 
   document.getElementById('copiar-link').addEventListener('click', function () {

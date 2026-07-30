@@ -30,6 +30,28 @@ refazer embaixo, até que os rabiscos virem português. Achar a posição certa 
 - **Copiar link do desafio** gera uma URL com a mensagem embutida (`#d=…`); quem abrir
   cai direto no desafio, disco na posição 0.
 
+## As duas marcas
+
+O anel de fora tem uma marca fixa sobre o **A**. O anel de dentro tem a sua, presa ao
+**glifo 1**, que gira junto com ele. Quando as duas se encostam, o giro é 0; a distância
+entre elas é a chave — dá para ler a posição do disco de longe, sem olhar o número.
+
+## Movimento
+
+Pensado para rodar numa TV, à frente da turma:
+
+- **Giro conduzido** — "Entregar a chave" e "Sortear chave" não pulam para a posição: o
+  anel roda de verdade, varrendo as casas uma a uma e desacelerando na chegada, com a
+  leitura embaralhando junto. O veredito só aparece quando o disco assenta.
+- **Volta de embaralho** — cada mensagem nova entra com uma volta completa do anel,
+  enquanto os glifos surgem em cascata.
+- **Revelação letra a letra** — no instante do acerto o texto se refaz da esquerda para a
+  direita, virando cada caractere.
+- **Comemoração** — um halo pulsa em torno do disco e uma luz dá a volta pelo alfabeto.
+- Interromper um giro pelo arrasto ou pelos botões congela o anel onde ele está, sem
+  desfazer as voltas de trás para frente.
+- Tudo isso desliga sob `prefers-reduced-motion`.
+
 ## Estrutura
 
 ```
@@ -42,6 +64,9 @@ reduzidos à letra sem acento; espaços e pontuação atravessam a cifra intacto
 
 ## Acessibilidade e aparência
 
+- No celular a ordem é leitura → disco → controles: o texto decifrado fica sempre à vista
+  de quem está girando. No desktop, disco à esquerda e painel à direita.
+- Em telas largas e baixas (TV, projetor) o palco inteiro cabe sem rolagem.
 - Tema claro/escuro automático (`prefers-color-scheme`), com suporte a `data-theme` no
   elemento raiz.
 - Respeita `prefers-reduced-motion`, desligando as animações.
