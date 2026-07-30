@@ -222,6 +222,7 @@
     from { opacity: .85; transform: scale(.97); }
     to   { opacity: 0;   transform: scale(1.07); }
   }
+  .janela { fill: none; stroke: var(--azul-claro); stroke-width: 3; opacity: .9; }
   .marca { fill: var(--azul-claro); }
   .marca-int { fill: var(--azul); stroke: var(--clay); stroke-width: 1.5; }
 
@@ -262,6 +263,9 @@
 
   .chave-linha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .chave-valor { font-family: var(--mono); font-size: 13px; color: var(--text); letter-spacing: .06em; }
+  .chave-glifo { display: inline-flex; margin-left: -4px; }
+  .chave-glifo svg { width: 20px; height: 26px; }
+  .chave-glifo svg path { stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; fill: none; }
 
   button {
     font-family: var(--mono);
@@ -517,12 +521,14 @@
     <!-- ---------- o disco ---------- -->
     <div class="disc-holder">
       <svg class="disc" id="disco" viewBox="0 0 600 600" role="img"
-           aria-label="Disco de César: anel externo com as letras A a Z, marcado no A, e anel interno de glifos marcado no glifo 1. Gire o anel interno."
+           aria-label="Disco de César: anel externo com as letras A a Z e anel interno de glifos. As duas marcas ficam paradas no A e apontam o glifo que vale A. Gire o anel interno."
            tabindex="0"></svg>
       <p class="legenda">
-        <span class="pino pino-a" aria-hidden="true"></span> marca do <strong>A</strong>, fixa ·
-        <span class="pino pino-g" aria-hidden="true"></span> marca do <strong>glifo 1</strong>, gira junto —
-        a distância entre as duas é a chave.
+        As duas marcas se encontram no <strong>A</strong>:
+        <span class="pino pino-a" aria-hidden="true"></span> por fora,
+        <span class="pino pino-g" aria-hidden="true"></span> por dentro.
+        O glifo entre elas é o <strong>A do código</strong> — ache esse símbolo
+        na mensagem e o resto vem atrás.
       </p>
     </div>
 
@@ -532,7 +538,8 @@
         <div class="campo">
           <div class="chave-linha">
             <span class="rotulo">Posição do disco</span>
-            <span class="chave-valor" id="chave-valor">giro 0 · A ↔ glifo 1</span>
+            <span class="chave-valor" id="chave-valor">giro 0 · A =</span>
+            <span class="chave-glifo" id="chave-glifo" aria-hidden="true"></span>
           </div>
           <div class="botoes">
             <button type="button" id="girar-menos" class="icone" aria-label="Girar um passo para trás">◄ Girar</button>
@@ -556,7 +563,8 @@
         <div class="campo">
           <div class="chave-linha">
             <span class="rotulo">Chave</span>
-            <span class="chave-valor" id="chave-valor-c">giro 0</span>
+            <span class="chave-valor" id="chave-valor-c">giro 0 · A =</span>
+            <span class="chave-glifo" id="chave-glifo-c" aria-hidden="true"></span>
           </div>
           <div class="botoes">
             <button type="button" id="girar-menos-c" class="icone" aria-label="Girar um passo para trás">◄ Girar</button>
@@ -711,16 +719,24 @@
     }
 
     anelInterno.appendChild(el('circle', { class: 'miolo', cx: CX, cy: CY, r: R_INT_DENTRO - 4 }));
+    svg.appendChild(anelInterno);
 
-    // Marca do anel de dentro, presa ao glifo 1: gira junto com o anel.
-    // Encostada na marca do A, o giro é 0; a distância entre as duas é a chave.
-    anelInterno.appendChild(el('path', {
+    // Janela de leitura: liga as duas marcas atravessando os dois anéis, para
+    // que o par "A ↔ glifo" salte aos olhos mesmo de longe.
+    svg.appendChild(el('path', {
+      class: 'janela',
+      d: setor(R_EXT_FORA - 1, R_INT_DENTRO + 1, -90 - PASSO / 2, -90 + PASSO / 2)
+    }));
+
+    // Marca do anel de dentro: fica parada no A, embaixo da marca de fora e
+    // apontando para cima. O glifo entre as duas é o A do código — é por ele
+    // que se começa a decifrar.
+    svg.appendChild(el('path', {
       class: 'marca-int',
       d: 'M' + CX + ',' + (CY - R_INT_DENTRO + 2) +
          ' L' + (CX + 11) + ',' + (CY - R_INT_DENTRO + 24) +
          ' L' + (CX - 11) + ',' + (CY - R_INT_DENTRO + 24) + ' Z'
     }));
-    svg.appendChild(anelInterno);
 
     raio.setAttribute('x1', CX); raio.setAttribute('y1', CY - R_INT_DENTRO + 8);
     raio.setAttribute('x2', CX); raio.setAttribute('y2', CY - R_EXT_FORA + 6);
@@ -773,11 +789,22 @@
   }
 
   // ---------- disco: giro ----------
+  var elChaveGlifo = document.getElementById('chave-glifo');
+  var elChaveGlifoC = document.getElementById('chave-glifo-c');
+
   function mostrarPosicao() {
     mioloChave.textContent = String(chave);
-    document.getElementById('chave-valor').textContent =
-      'giro ' + chave + ' · A ↔ glifo ' + (((N - chave) % N) + 1);
-    document.getElementById('chave-valor-c').textContent = 'giro ' + chave;
+    // o glifo que está sob as duas marcas é o A do código: mostra ele por extenso
+    var jA = glifoDaLetra(0);
+    var texto = 'giro ' + chave + ' · A =';
+    document.getElementById('chave-valor').textContent = texto;
+    document.getElementById('chave-valor-c').textContent = texto;
+    [elChaveGlifo, elChaveGlifoC].forEach(function (alvo) {
+      alvo.replaceChildren(svgGlifo(jA));
+      alvo.removeAttribute('aria-hidden');
+      alvo.setAttribute('role', 'img');
+      alvo.setAttribute('aria-label', 'glifo ' + (jA + 1));
+    });
   }
 
   function aplicarChave(animar) {

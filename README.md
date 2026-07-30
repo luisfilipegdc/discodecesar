@@ -30,11 +30,13 @@ refazer embaixo, até que os rabiscos virem português. Achar a posição certa 
 - **Copiar link do desafio** gera uma URL com a mensagem embutida (`#d=…`); quem abrir
   cai direto no desafio, disco na posição 0.
 
-## As duas marcas
+## A janela do A
 
-O anel de fora tem uma marca fixa sobre o **A**. O anel de dentro tem a sua, presa ao
-**glifo 1**, que gira junto com ele. Quando as duas se encostam, o giro é 0; a distância
-entre elas é a chave — dá para ler a posição do disco de longe, sem olhar o número.
+As duas marcas ficam paradas no **A**: uma por fora do alfabeto, apontando para baixo,
+outra por dentro, apontando para cima, e uma janela azul liga as duas atravessando os dois
+anéis. O glifo emoldurado ali é o **A do código** — a ponta do fio para quem vai decifrar:
+acha-se esse símbolo na mensagem e o resto vem atrás. O painel repete o par por extenso
+("A = ⟨glifo⟩"), e ele se refaz a cada passo do disco.
 
 ## Movimento
 
