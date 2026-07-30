@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0e3b5e" />
-<meta name="description" content="Roda de cifra interativa do Colegio Marista: gire o anel de glifos, escolha a chave e cifre ou decifre mensagens." />
-<title>Roda de Cifra</title>
+<meta name="description" content="Disco de Cesar do Colegio Marista: a mensagem chega em simbolos e a turma gira o anel ate a leitura em portugues aparecer." />
+<title>Disco de César</title>
 <style>
   /* Identidade Marista: azul institucional #0E3B5E e azul-claro #0BAEF8 */
   :root {
@@ -20,6 +20,8 @@
     --destaque: #0e3b5e;
     --sobre-azul: #ffffff;
     --faixa-a: #0e3b5e;
+    --certo: #0f7a4d;
+    --certo-fundo: #e8f6ef;
     /* o disco: papel branco, traço no azul institucional */
     --clay: #ffffff;
     --clay-2: #eef3f7;
@@ -42,6 +44,8 @@
       --destaque: #0baef8;
       --faixa-a: #2a6d9e;
       --shadow: rgba(0, 0, 0, .5);
+      --certo: #46d6a0;
+      --certo-fundo: #0d3b2d;
     }
   }
   :root[data-theme="dark"] {
@@ -54,6 +58,8 @@
     --destaque: #0baef8;
     --faixa-a: #2a6d9e;
     --shadow: rgba(0, 0, 0, .5);
+    --certo: #46d6a0;
+    --certo-fundo: #0d3b2d;
   }
   :root[data-theme="light"] {
     --wall: #f2f5f8;
@@ -65,6 +71,8 @@
     --destaque: #0e3b5e;
     --faixa-a: #0e3b5e;
     --shadow: rgba(14, 59, 94, .22);
+    --certo: #0f7a4d;
+    --certo-fundo: #e8f6ef;
   }
 
   * { box-sizing: border-box; }
@@ -186,6 +194,7 @@
   .painel { display: flex; flex-direction: column; gap: 22px; }
 
   .campo { display: flex; flex-direction: column; gap: 8px; }
+  .campo + .campo, .campo + .botoes, .botoes + .campo { margin-top: 22px; }
   label, .rotulo {
     font-family: var(--mono);
     font-size: 11px;
@@ -230,32 +239,67 @@
 
   .botoes { display: flex; gap: 10px; flex-wrap: wrap; }
 
-  .saida {
+  /* alternador de modo */
+  .modos { display: flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; align-self: flex-start; }
+  .modos button { border: 0; border-radius: 0; padding: 10px 16px; color: var(--muted); }
+  .modos button + button { border-left: 1px solid var(--line); }
+  .modos button[aria-pressed="true"],
+  .modos button[aria-pressed="true"]:hover { background: var(--azul); color: var(--sobre-azul); }
+
+  .bloco {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 2px;
     padding: 16px;
-    min-height: 108px;
+    min-height: 96px;
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
     gap: 6px 10px;
   }
-  .saida .g {
+  .bloco .g {
     width: 26px; height: 32px;
     opacity: 0;
     transform: translateY(6px) scale(.9);
     animation: surgir .32s ease forwards;
   }
-  .saida .g path { stroke: var(--text); stroke-width: 3.2; stroke-linecap: round; fill: none; }
-  .saida .espaco { width: 14px; height: 32px; }
-  .saida .pont {
+  .bloco .g path { stroke: var(--text); stroke-width: 3.2; stroke-linecap: round; fill: none; }
+  .bloco .g-btn { padding: 0; border: 0; background: none; width: 26px; height: 32px; cursor: pointer; }
+  .bloco .g-btn:hover .g path { stroke: var(--azul-claro); }
+  .bloco .espaco { width: 14px; height: 32px; }
+  .bloco .pont {
     font-family: var(--body); font-size: 22px; color: var(--muted);
     line-height: 32px; opacity: 0; animation: surgir .32s ease forwards;
   }
   @keyframes surgir { to { opacity: 1; transform: none; } }
 
-  .vazio { color: var(--muted); font-style: italic; }
+  /* leitura decifrada */
+  .leitura {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 16px;
+    min-height: 76px;
+    font-family: var(--mono);
+    font-size: clamp(17px, 2.2vw, 22px);
+    letter-spacing: .12em;
+    word-break: break-word;
+    transition: border-color .25s ease, background .25s ease, color .25s ease;
+  }
+  .leitura.certo { border-color: var(--certo); background: var(--certo-fundo); color: var(--certo); }
+
+  .aviso {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+    min-height: 1.4em;
+  }
+  .aviso.certo { color: var(--certo); }
+
+  .vazio { color: var(--muted); font-style: italic; letter-spacing: 0; font-family: var(--body); }
 
   .em-letras {
     font-family: var(--mono);
@@ -284,6 +328,8 @@
   .tecla:hover { border-color: var(--azul-claro); background: var(--wall); }
   .tecla:hover svg path { stroke: var(--azul-claro); }
 
+  .oculto { display: none !important; }
+
   /* ---------- seções ---------- */
   h2 {
     font-family: var(--display);
@@ -297,6 +343,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: clamp(20px, 3vw, 36px);
+    counter-reset: passo;
   }
   .colunas h3 {
     font-family: var(--mono);
@@ -308,6 +355,8 @@
     font-weight: 400;
   }
   .colunas p { margin: 0; color: var(--text); }
+  .passo { counter-increment: passo; }
+  .passo h3::before { content: counter(passo, decimal-leading-zero) " · "; }
 
   footer {
     font-family: var(--mono);
@@ -319,7 +368,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     #anel-interno, .raio { transition-duration: .01ms; }
-    .saida .g, .saida .pont { animation-duration: .01ms; }
+    .bloco .g, .bloco .pont { animation-duration: .01ms; }
   }
 </style>
 
@@ -328,12 +377,12 @@
 <div class="faixa" aria-hidden="true"></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Colégio Marista · Atividade de criptografia</p>
-    <h1>Roda de<span>Cifra</span></h1>
+    <p class="eyebrow">Colégio Marista · Oficina de criptografia</p>
+    <h1>Disco de<span>César</span></h1>
     <p class="lead">
-      Dois anéis de barro: o de fora com o alfabeto, o de dentro com vinte e seis glifos.
-      Gire o anel interno até a chave combinada e cada letra passa a ter um símbolo.
-      Quem não souber onde parar a roda, não lê nada.
+      A mensagem chega em símbolos e ninguém entende nada. O anel de fora é o nosso alfabeto,
+      o de dentro são os glifos: gire o disco, passo a passo, até que os rabiscos virem
+      português. Achar a posição certa é decifrar.
     </p>
   </header>
 
@@ -342,42 +391,83 @@
   <div class="stage">
     <div class="disc-holder">
       <svg class="disc" id="disco" viewBox="0 0 600 600" role="img"
-           aria-label="Roda de cifra: anel externo com as letras A a Z e anel interno de glifos, girável"
+           aria-label="Disco de César: anel externo com as letras A a Z e anel interno de glifos, girável"
            tabindex="0"></svg>
     </div>
 
     <div class="painel">
-      <div class="campo">
-        <div class="chave-linha">
-          <span class="rotulo">Chave</span>
-          <span class="chave-valor" id="chave-valor">A ↔ glifo 1 · giro 0</span>
+      <div class="modos" role="group" aria-label="Modo de uso">
+        <button type="button" id="modo-decifrar" aria-pressed="true">Decifrar</button>
+        <button type="button" id="modo-cifrar" aria-pressed="false">Criar mensagem</button>
+      </div>
+
+      <!-- ---------------- modo decifrar ---------------- -->
+      <div id="painel-decifrar" class="painel">
+        <div class="campo">
+          <span class="rotulo">Mensagem recebida</span>
+          <div class="bloco" id="cifrada" aria-live="polite"></div>
+          <p class="em-letras" id="cifrada-letras"></p>
         </div>
+
+        <div class="campo">
+          <div class="chave-linha">
+            <span class="rotulo">Posição do disco</span>
+            <span class="chave-valor" id="chave-valor">giro 0 · A ↔ glifo 1</span>
+          </div>
+          <div class="botoes">
+            <button type="button" id="girar-menos" class="icone" aria-label="Girar um passo para trás">◄ Girar</button>
+            <button type="button" id="girar-mais" class="icone" aria-label="Girar um passo para frente">Girar ►</button>
+            <button type="button" id="revelar">Entregar a chave</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <span class="rotulo">Leitura</span>
+          <div class="leitura" id="leitura" aria-live="polite"></div>
+          <p class="aviso" id="aviso"></p>
+        </div>
+
         <div class="botoes">
-          <button type="button" id="girar-menos" class="icone" aria-label="Girar um passo para trás">◄ Girar</button>
-          <button type="button" id="girar-mais" class="icone" aria-label="Girar um passo para frente">Girar ►</button>
-          <button type="button" id="sortear">Sortear chave</button>
+          <button type="button" class="primario" id="sortear-desafio">Outra mensagem</button>
+          <button type="button" id="abrir-teclado">Digitar glifos do papel</button>
+          <button type="button" id="copiar-leitura">Copiar leitura</button>
+        </div>
+
+        <div class="campo">
+          <div class="teclado" id="teclado" aria-label="Teclado de glifos"></div>
         </div>
       </div>
 
-      <div class="campo">
-        <label for="mensagem">Mensagem</label>
-        <textarea id="mensagem" spellcheck="false">Encontro na biblioteca as quinze horas</textarea>
-      </div>
+      <!-- ---------------- modo criar mensagem ---------------- -->
+      <div id="painel-cifrar" class="painel oculto">
+        <div class="campo">
+          <label for="mensagem">Mensagem em português</label>
+          <textarea id="mensagem" spellcheck="false">O tesouro esta na biblioteca</textarea>
+        </div>
 
-      <div class="botoes">
-        <button type="button" class="primario" id="cifrar">Cifrar</button>
-        <button type="button" id="decifrar">Decifrar com glifos</button>
-        <button type="button" id="copiar">Copiar em letras</button>
-      </div>
+        <div class="campo">
+          <div class="chave-linha">
+            <span class="rotulo">Chave</span>
+            <span class="chave-valor" id="chave-valor-c">giro 0</span>
+          </div>
+          <div class="botoes">
+            <button type="button" id="girar-menos-c" class="icone" aria-label="Girar um passo para trás">◄ Girar</button>
+            <button type="button" id="girar-mais-c" class="icone" aria-label="Girar um passo para frente">Girar ►</button>
+            <button type="button" id="sortear-chave">Sortear chave</button>
+          </div>
+        </div>
 
-      <div class="campo">
-        <span class="rotulo" id="rotulo-saida">Cifra</span>
-        <div class="saida" id="saida" aria-live="polite"><span class="vazio">A cifra aparece aqui.</span></div>
-        <p class="em-letras" id="em-letras"></p>
-      </div>
+        <div class="campo">
+          <span class="rotulo">Sai em símbolos</span>
+          <div class="bloco" id="cifra-saida" aria-live="polite"></div>
+          <p class="em-letras" id="cifra-letras"></p>
+        </div>
 
-      <div class="campo">
-        <div class="teclado" id="teclado" aria-label="Teclado de glifos"></div>
+        <div class="botoes">
+          <button type="button" class="primario" id="usar-desafio">Mandar para a turma decifrar</button>
+          <button type="button" id="copiar-link">Copiar link do desafio</button>
+        </div>
+        <p class="aviso" id="aviso-cifra"></p>
       </div>
     </div>
   </div>
@@ -385,30 +475,30 @@
   <hr class="rule" />
 
   <section>
-    <h2>Como se usa</h2>
+    <h2>Como funciona a oficina</h2>
     <div class="colunas">
-      <div>
-        <h3>Combine a chave</h3>
-        <p>A chave é a posição da roda: quantos passos o anel de glifos girou em relação ao alfabeto. Quem vai receber o bilhete precisa saber só isso — um número de 0 a 25.</p>
+      <div class="passo">
+        <h3>Chega o bilhete</h3>
+        <p>A turma recebe uma fileira de glifos — no papel ou aqui na tela. Nenhuma letra, nenhuma pista: só símbolos enfileirados.</p>
       </div>
-      <div>
-        <h3>Escreva a mensagem</h3>
-        <p>Cada letra é procurada no anel de fora; o glifo que estiver alinhado com ela é o que vai para o papel. Espaços e pontuação passam intactos, e acentos viram a letra sem acento.</p>
+      <div class="passo">
+        <h3>Gire o disco</h3>
+        <p>Arraste o anel de dentro, use as setas do teclado ou os botões. A cada passo o alinhamento muda e a leitura logo abaixo se refaz na hora.</p>
       </div>
-      <div>
-        <h3>Devolva a leitura</h3>
-        <p>Do outro lado o caminho é o inverso: acha-se o glifo no anel de dentro e lê-se a letra alinhada. Com a roda na mão, decifrar leva o mesmo tempo que cifrar.</p>
+      <div class="passo">
+        <h3>Reconheça o português</h3>
+        <p>Vinte e cinco posições devolvem embaralhado; uma só devolve palavras de verdade. Quando o texto fizer sentido, você achou a chave.</p>
       </div>
-      <div>
-        <h3>Quebre sem a chave</h3>
-        <p>São só 26 posições. Testar todas é rápido — e é exatamente esse o ponto da aula: uma cifra bonita não é uma cifra forte.</p>
+      <div class="passo">
+        <h3>Conclua a aula</h3>
+        <p>Foram, no máximo, 26 tentativas. É esse o recado: uma cifra bonita não é uma cifra forte — e por isso ninguém mais guarda segredo com César.</p>
       </div>
     </div>
   </section>
 
   <hr class="rule" />
 
-  <footer>Colégio Marista · Roda de cifra · anel externo A–Z · anel interno de 26 glifos</footer>
+  <footer>Colégio Marista · Disco de César · anel externo A–Z · anel interno de 26 glifos</footer>
 </div>
 
 <script>
@@ -541,16 +631,47 @@
   var mioloChave = document.getElementById('miolo-chave');
 
   // ---------- estado ----------
-  var chave = 7;
+  var chave = 0;              // posição atual do disco: o palpite de quem decifra
+  var modo = 'decifrar';
+  var cifra = [];             // tokens: {t:'g',j} | {t:'sp'} | {t:'p',c}
+  var respostaCerta = null;   // texto original, quando a mensagem veio de um desafio
+  var chaveSecreta = null;    // chave que gerou o desafio
   var arrastando = false, anguloBase = 0, chaveBase = 0, anguloLivre = 0;
+
+  // ---------- frases da oficina ----------
+  var FRASES = [
+    'O tesouro esta na biblioteca',
+    'Encontro no patio as quinze horas',
+    'A senha da porta e girassol',
+    'Quem le com calma decifra tudo',
+    'Procure o proximo enigma no mural',
+    'Nada fica escondido para sempre',
+    'Traga o caderno azul na segunda',
+    'A resposta estava no quadro o tempo todo'
+  ];
+
+  // ---------- alinhamento ----------
+  // Com o disco em `chave` passos, a letra i encosta no glifo (i - chave).
+  function glifoDaLetra(i) { return ((i - chave) % N + N) % N; }
+  function letraDoGlifo(j) { return (j + chave) % N; }
+
+  function normalizar(txt) {
+    return txt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  }
+
+  // ---------- disco: giro ----------
+  function mostrarPosicao() {
+    mioloChave.textContent = String(chave);
+    document.getElementById('chave-valor').textContent =
+      'giro ' + chave + ' · A ↔ glifo ' + (((N - chave) % N) + 1);
+    document.getElementById('chave-valor-c').textContent = 'giro ' + chave;
+  }
 
   function aplicarChave(animar) {
     if (!animar) anelInterno.classList.add('livre');
     anelInterno.style.transform = 'rotate(' + (chave * PASSO) + 'deg)';
     if (!animar) requestAnimationFrame(function () { anelInterno.classList.remove('livre'); });
-    mioloChave.textContent = String(chave);
-    document.getElementById('chave-valor').textContent =
-      'A ↔ glifo ' + (((N - chave) % N) + 1) + ' · giro ' + chave;
+    mostrarPosicao();
   }
 
   function definirChave(k, animar) {
@@ -559,7 +680,6 @@
     render();
   }
 
-  // ---------- arrastar ----------
   function anguloDoEvento(ev) {
     var r = svg.getBoundingClientRect();
     var x = ev.clientX - (r.left + r.width / 2);
@@ -583,7 +703,12 @@
     anguloLivre = chaveBase * PASSO + delta;
     anelInterno.style.transform = 'rotate(' + anguloLivre + 'deg)';
     var k = ((Math.round(anguloLivre / PASSO) % N) + N) % N;
-    if (k !== chave) { chave = k; mioloChave.textContent = String(chave); }
+    // a leitura acompanha o arrasto — é esse o miolo da atividade
+    if (k !== chave) {
+      chave = k;
+      mostrarPosicao();
+      render();
+    }
   });
 
   function soltar(ev) {
@@ -602,31 +727,21 @@
     if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') { definirChave(chave - 1); ev.preventDefault(); }
   });
 
-  // ---------- cifra ----------
-  function normalizar(txt) {
-    return txt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-  }
-  // A letra de índice i está alinhada com o glifo (i - chave).
-  function glifoDaLetra(i) { return ((i - chave) % N + N) % N; }
-  function letraDoGlifo(j) { return (j + chave) % N; }
-
-  var saida = document.getElementById('saida');
-  var emLetras = document.getElementById('em-letras');
-  var modo = 'cifrar';
-  var glifosDigitados = [];
+  // ---------- luzes no disco ----------
   var timers = [];
-
-  function limparTimers() {
-    timers.forEach(clearTimeout);
-    timers = [];
+  function limparLuz() {
     celulas.forEach(function (c) { c.classList.remove('aceso'); });
     letrasTxt.forEach(function (t) { t.classList.remove('aceso'); });
     glifosDisco.forEach(function (g) { g.cel.classList.remove('aceso'); g.path.classList.remove('aceso'); });
+  }
+  function limparTudo() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    limparLuz();
     raio.classList.remove('aceso');
   }
-
   function acender(iLetra) {
-    limparTimersSoLuz();
+    limparLuz();
     var jGlifo = glifoDaLetra(iLetra);
     celulas[iLetra].classList.add('aceso');
     letrasTxt[iLetra].classList.add('aceso');
@@ -636,87 +751,186 @@
     raio.classList.add('aceso');
   }
 
-  function limparTimersSoLuz() {
-    celulas.forEach(function (c) { c.classList.remove('aceso'); });
-    letrasTxt.forEach(function (t) { t.classList.remove('aceso'); });
-    glifosDisco.forEach(function (g) { g.cel.classList.remove('aceso'); g.path.classList.remove('aceso'); });
+  // ---------- cifra <-> texto ----------
+  // Forma canônica em letras: o glifo j vira a letra (A + j). Espaços e
+  // pontuação passam intactos, então dá para ir e voltar sem perder nada.
+  function textoParaCifra(txt, k) {
+    var t = normalizar(txt), out = [];
+    for (var i = 0; i < t.length; i++) {
+      var cod = t.charCodeAt(i) - 65;
+      if (cod >= 0 && cod < N) out.push({ t: 'g', j: ((cod - k) % N + N) % N });
+      else if (t[i] === ' ') out.push({ t: 'sp' });
+      else out.push({ t: 'p', c: t[i] });
+    }
+    return out;
+  }
+  function cifraParaLetras(c) {
+    return c.map(function (x) {
+      return x.t === 'g' ? String.fromCharCode(65 + x.j) : (x.t === 'sp' ? ' ' : x.c);
+    }).join('');
+  }
+  function letrasParaCifra(s) {
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var cod = s.charCodeAt(i) - 65;
+      if (cod >= 0 && cod < N) out.push({ t: 'g', j: cod });
+      else if (s[i] === ' ') out.push({ t: 'sp' });
+      else out.push({ t: 'p', c: s[i] });
+    }
+    return out;
+  }
+  function lerCifra() {
+    return cifra.map(function (x) {
+      return x.t === 'g' ? String.fromCharCode(65 + letraDoGlifo(x.j)) : (x.t === 'sp' ? ' ' : x.c);
+    }).join('');
   }
 
-  function cifrar(animado) {
-    limparTimers();
-    var texto = normalizar(document.getElementById('mensagem').value);
-    saida.textContent = '';
-    if (!texto.trim()) {
+  // ---------- desenho da mensagem em glifos ----------
+  var elCifrada = document.getElementById('cifrada');
+  var elCifradaLetras = document.getElementById('cifrada-letras');
+  var elLeitura = document.getElementById('leitura');
+  var elAviso = document.getElementById('aviso');
+
+  function desenharCifra(destino, tokens, animar, clicavel) {
+    destino.textContent = '';
+    if (!tokens.length) {
       var v = document.createElement('span');
       v.className = 'vazio';
-      v.textContent = 'Escreva uma mensagem para cifrar.';
-      saida.appendChild(v);
-      emLetras.textContent = '';
+      v.textContent = clicavel
+        ? 'Sorteie uma mensagem ou digite os glifos do papel.'
+        : 'Escreva uma mensagem para transformar em símbolos.';
+      destino.appendChild(v);
       return;
     }
-
-    var letras = '';
     var ordem = 0;
-    for (var k = 0; k < texto.length; k++) {
-      var c = texto[k];
-      var cod = c.charCodeAt(0) - 65;
-      if (cod >= 0 && cod < N) {
-        var j = glifoDaLetra(cod);
-        var g = svgGlifo(j, 'g');
-        var atraso = animado && !reduzir ? ordem * 90 : 0;
+    tokens.forEach(function (x) {
+      var atraso = animar && !reduzir ? ordem * 70 : 0;
+      if (x.t === 'g') {
+        var g = svgGlifo(x.j, 'g');
         g.style.animationDelay = atraso + 'ms';
-        saida.appendChild(g);
-        letras += String.fromCharCode(65 + ((j + 26) % 26));
-        if (animado && !reduzir) {
-          (function (idx, d) {
-            timers.push(setTimeout(function () { acender(idx); }, d));
-          })(cod, atraso);
+        if (clicavel) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'g-btn';
+          b.setAttribute('aria-label', 'Glifo ' + (x.j + 1));
+          b.appendChild(g);
+          b.addEventListener('click', function () {
+            acender(letraDoGlifo(x.j));
+            timers.push(setTimeout(limparTudo, 900));
+          });
+          destino.appendChild(b);
+        } else {
+          destino.appendChild(g);
         }
         ordem++;
-      } else if (c === ' ') {
+      } else if (x.t === 'sp') {
         var sp = document.createElement('span');
         sp.className = 'espaco';
-        saida.appendChild(sp);
-        letras += ' ';
+        destino.appendChild(sp);
       } else {
         var pt = document.createElement('span');
         pt.className = 'pont';
-        pt.textContent = c;
-        pt.style.animationDelay = (animado && !reduzir ? ordem * 90 : 0) + 'ms';
-        saida.appendChild(pt);
-        letras += c;
+        pt.textContent = x.c;
+        pt.style.animationDelay = atraso + 'ms';
+        destino.appendChild(pt);
+        ordem++;
       }
-    }
-    emLetras.textContent = 'Em letras (glifo 1 = A): ' + letras;
-    if (animado && !reduzir) {
-      timers.push(setTimeout(function () { limparTimers(); }, ordem * 90 + 700));
-    }
+    });
   }
 
-  function mostrarDecifrado() {
-    saida.textContent = '';
-    if (!glifosDigitados.length) {
+  function mostrarLeitura() {
+    if (!cifra.length) {
+      elLeitura.textContent = '';
       var v = document.createElement('span');
       v.className = 'vazio';
-      v.textContent = 'Toque nos glifos abaixo para montar a mensagem recebida.';
-      saida.appendChild(v);
-      emLetras.textContent = '';
+      v.textContent = 'A leitura aparece aqui conforme o disco gira.';
+      elLeitura.appendChild(v);
+      elLeitura.classList.remove('certo');
+      elAviso.textContent = '';
+      elAviso.classList.remove('certo');
       return;
     }
-    var texto = '';
-    glifosDigitados.forEach(function (j) {
-      texto += j === -1 ? ' ' : String.fromCharCode(65 + letraDoGlifo(j));
-    });
-    var p = document.createElement('span');
-    p.style.fontSize = '22px';
-    p.style.letterSpacing = '.08em';
-    p.textContent = texto;
-    saida.appendChild(p);
-    emLetras.textContent = glifosDigitados.length + ' glifo(s) na roda em ' + chave + ' passo(s).';
+    var txt = lerCifra();
+    elLeitura.textContent = txt;
+    var acertou = respostaCerta !== null && txt === normalizar(respostaCerta);
+    elLeitura.classList.toggle('certo', acertou);
+    elAviso.classList.toggle('certo', acertou);
+    if (acertou) elAviso.textContent = 'Decifrado — a chave era ' + chave + ' passo(s).';
+    else if (respostaCerta !== null) elAviso.textContent = 'Ainda embaralhado. Continue girando: são 26 posições.';
+    else elAviso.textContent = 'Gire até as palavras fazerem sentido.';
+  }
+
+  function atualizarRecebida(animar) {
+    desenharCifra(elCifrada, cifra, animar, true);
+    elCifradaLetras.textContent = cifra.length
+      ? 'Anotado em letras (glifo 1 = A): ' + cifraParaLetras(cifra)
+      : '';
+    mostrarLeitura();
+  }
+
+  function carregarCifra(tokens, resposta, k) {
+    cifra = tokens;
+    respostaCerta = resposta || null;
+    chaveSecreta = (typeof k === 'number') ? k : null;
+    atualizarRecebida(true);
+  }
+
+  function sortearDesafio() {
+    var frase = FRASES[Math.floor(Math.random() * FRASES.length)];
+    var k = 1 + Math.floor(Math.random() * (N - 1));   // nunca 0: entregaria de graça
+    limparTudo();
+    chave = 0;
+    aplicarChave(false);
+    carregarCifra(textoParaCifra(frase, k), frase, k);
+  }
+
+  // ---------- modo criar mensagem ----------
+  var elCifraSaida = document.getElementById('cifra-saida');
+  var elCifraLetras = document.getElementById('cifra-letras');
+  var elAvisoCifra = document.getElementById('aviso-cifra');
+
+  function cifrarPainel(animar) {
+    var tokens = textoParaCifra(document.getElementById('mensagem').value, chave);
+    desenharCifra(elCifraSaida, tokens, animar, false);
+    elCifraLetras.textContent = tokens.length
+      ? 'Em letras (glifo 1 = A): ' + cifraParaLetras(tokens)
+      : '';
+    return tokens;
   }
 
   function render() {
-    if (modo === 'cifrar') cifrar(false); else mostrarDecifrado();
+    if (modo === 'decifrar') mostrarLeitura();
+    else cifrarPainel(false);
+  }
+
+  // ---------- link do desafio ----------
+  function codificar(obj) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/=+$/, '');
+  }
+  function decodificar(s) {
+    try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; }
+  }
+  function linkDoDesafio() {
+    var txt = document.getElementById('mensagem').value;
+    var dados = { c: cifraParaLetras(textoParaCifra(txt, chave)), r: normalizar(txt), k: chave };
+    return location.origin + location.pathname + '#d=' + codificar(dados);
+  }
+
+  function lerHash() {
+    var m = /[#&]d=([^&]+)/.exec(location.hash);
+    if (!m) return false;
+    var dados = decodificar(m[1]);
+    if (!dados || typeof dados.c !== 'string') return false;
+    chave = 0;
+    aplicarChave(false);
+    carregarCifra(letrasParaCifra(dados.c), dados.r || null,
+                  typeof dados.k === 'number' ? dados.k : undefined);
+    return true;
+  }
+
+  function avisar(botao, texto, original) {
+    botao.textContent = texto;
+    setTimeout(function () { botao.textContent = original; }, 1600);
   }
 
   // ---------- teclado de glifos ----------
@@ -729,76 +943,110 @@
       b.setAttribute('aria-label', 'Glifo ' + (j + 1));
       b.appendChild(svgGlifo(j));
       b.addEventListener('click', function () {
-        glifosDigitados.push(j);
+        cifra.push({ t: 'g', j: j });
+        respostaCerta = null; chaveSecreta = null;
         acender(letraDoGlifo(j));
-        setTimeout(limparTimersSoLuz, 450);
-        mostrarDecifrado();
+        timers.push(setTimeout(limparLuz, 450));
+        atualizarRecebida(false);
       });
       teclado.appendChild(b);
     })(t);
   }
-  var apagar = document.createElement('button');
-  apagar.type = 'button';
-  apagar.textContent = 'Apagar';
-  apagar.addEventListener('click', function () { glifosDigitados.pop(); mostrarDecifrado(); });
-  var espacoBtn = document.createElement('button');
-  espacoBtn.type = 'button';
-  espacoBtn.textContent = 'Espaço';
-  espacoBtn.addEventListener('click', function () { glifosDigitados.push(-1); mostrarDecifrado(); });
-  var limpar = document.createElement('button');
-  limpar.type = 'button';
-  limpar.textContent = 'Limpar';
-  limpar.addEventListener('click', function () { glifosDigitados = []; mostrarDecifrado(); });
-  teclado.appendChild(espacoBtn);
-  teclado.appendChild(apagar);
-  teclado.appendChild(limpar);
+  function botaoSimples(rotulo, acao) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = rotulo;
+    b.addEventListener('click', acao);
+    teclado.appendChild(b);
+  }
+  botaoSimples('Espaço', function () { cifra.push({ t: 'sp' }); atualizarRecebida(false); });
+  botaoSimples('Apagar', function () { cifra.pop(); atualizarRecebida(false); });
+  botaoSimples('Limpar', function () {
+    cifra = []; respostaCerta = null; chaveSecreta = null; atualizarRecebida(false);
+  });
+
+  // ---------- troca de modo ----------
+  var btDecifrar = document.getElementById('modo-decifrar');
+  var btCifrar = document.getElementById('modo-cifrar');
+  function trocarModo(novo) {
+    modo = novo;
+    var dec = novo === 'decifrar';
+    btDecifrar.setAttribute('aria-pressed', String(dec));
+    btCifrar.setAttribute('aria-pressed', String(!dec));
+    document.getElementById('painel-decifrar').classList.toggle('oculto', !dec);
+    document.getElementById('painel-cifrar').classList.toggle('oculto', dec);
+    limparTudo();
+    render();
+  }
+  btDecifrar.addEventListener('click', function () { trocarModo('decifrar'); });
+  btCifrar.addEventListener('click', function () { trocarModo('cifrar'); });
 
   // ---------- controles ----------
   document.getElementById('girar-mais').addEventListener('click', function () { definirChave(chave + 1); });
   document.getElementById('girar-menos').addEventListener('click', function () { definirChave(chave - 1); });
-  document.getElementById('sortear').addEventListener('click', function () {
+  document.getElementById('girar-mais-c').addEventListener('click', function () { definirChave(chave + 1); });
+  document.getElementById('girar-menos-c').addEventListener('click', function () { definirChave(chave - 1); });
+
+  document.getElementById('sortear-desafio').addEventListener('click', sortearDesafio);
+
+  document.getElementById('revelar').addEventListener('click', function () {
+    if (chaveSecreta === null) {
+      elAviso.classList.remove('certo');
+      elAviso.textContent = 'Esta mensagem foi digitada à mão — não há chave guardada.';
+      return;
+    }
+    definirChave(chaveSecreta);
+  });
+
+  document.getElementById('abrir-teclado').addEventListener('click', function () {
+    var aberto = teclado.classList.toggle('aberto');
+    this.textContent = aberto ? 'Fechar teclado' : 'Digitar glifos do papel';
+  });
+
+  document.getElementById('copiar-leitura').addEventListener('click', function () {
+    var botao = this, texto = lerCifra();
+    if (!texto.trim()) return;
+    navigator.clipboard.writeText(texto).then(
+      function () { avisar(botao, 'Copiado', 'Copiar leitura'); },
+      function () { avisar(botao, 'Não deu', 'Copiar leitura'); }
+    );
+  });
+
+  document.getElementById('sortear-chave').addEventListener('click', function () {
     var k = chave;
     while (k === chave) k = Math.floor(Math.random() * N);
     definirChave(k);
   });
 
-  document.getElementById('cifrar').addEventListener('click', function () {
-    modo = 'cifrar';
-    teclado.classList.remove('aberto');
-    document.getElementById('rotulo-saida').textContent = 'Cifra';
-    cifrar(true);
-  });
-
-  document.getElementById('decifrar').addEventListener('click', function () {
-    modo = 'decifrar';
-    teclado.classList.add('aberto');
-    document.getElementById('rotulo-saida').textContent = 'Mensagem decifrada';
-    limparTimers();
-    mostrarDecifrado();
-  });
-
-  document.getElementById('copiar').addEventListener('click', function () {
-    var botao = this;
-    var texto = modo === 'cifrar' ? emLetras.textContent.replace(/^.*?: /, '') : saida.textContent;
-    if (!texto.trim()) return;
-    navigator.clipboard.writeText(texto).then(function () {
-      botao.textContent = 'Copiado';
-      setTimeout(function () { botao.textContent = 'Copiar em letras'; }, 1600);
-    }, function () {
-      botao.textContent = 'Não deu para copiar';
-      setTimeout(function () { botao.textContent = 'Copiar em letras'; }, 1600);
-    });
-  });
-
   document.getElementById('mensagem').addEventListener('input', function () {
-    if (modo === 'cifrar') cifrar(false);
+    if (modo === 'cifrar') cifrarPainel(false);
   });
+
+  document.getElementById('usar-desafio').addEventListener('click', function () {
+    var txt = document.getElementById('mensagem').value;
+    var k = chave;
+    var tokens = textoParaCifra(txt, k);
+    if (!tokens.length) return;
+    trocarModo('decifrar');
+    chave = 0;
+    aplicarChave(false);
+    carregarCifra(tokens, txt, k);
+  });
+
+  document.getElementById('copiar-link').addEventListener('click', function () {
+    var botao = this, link = linkDoDesafio();
+    navigator.clipboard.writeText(link).then(
+      function () { avisar(botao, 'Link copiado', 'Copiar link do desafio'); },
+      function () { elAvisoCifra.textContent = 'Copie daqui: ' + link; }
+    );
+  });
+
+  window.addEventListener('hashchange', function () { if (lerHash()) trocarModo('decifrar'); });
 
   // ---------- entrada em cena ----------
-  chave = 0;
   aplicarChave(false);
-  cifrar(false);
-  setTimeout(function () { definirChave(7); }, reduzir ? 0 : 420);
+  cifrarPainel(false);
+  if (!lerHash()) sortearDesafio();
 })();
 </script>
 </body>
