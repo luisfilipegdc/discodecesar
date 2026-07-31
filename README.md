@@ -1,6 +1,6 @@
 # Disco de César
 
-Disco de César interativo para a oficina de criptografia do Colégio Marista.
+Apresentação interativa em tela cheia para a oficina de criptografia do Colégio Marista.
 
 Página única, sem dependências: basta abrir `index.html` no navegador.
 
@@ -10,7 +10,22 @@ O caminho é o da **decifração**: primeiro chega a mensagem em símbolos, depo
 tradução. A turma não sabe a chave — gira o disco passo a passo e observa a leitura se
 refazer embaixo, até que os rabiscos virem português. Achar a posição certa *é* decifrar.
 
-## Os dois modos
+## Os dois slides
+
+**1 · Abertura** — título e a explicação do que é o disco, em linguagem de 3º ao 5º ano:
+César precisava mandar recados que o inimigo não lesse, e resolveu com uma roda. Três
+cartões contam as duas rodas, o giro e a chave, e uma tirinha animada mostra a palavra
+SEGREDO virando sinais e voltando.
+
+**2 · A roda** — o disco e o painel, em tela cheia.
+
+Navegação por setas do teclado, PageUp/PageDown, espaço, Home/End, pelas bolinhas ou
+pelos botões da barra. `F` (ou o botão ⛶) entra em tela cheia. As setas não trocam de
+slide enquanto o disco está em foco — ali elas giram o anel — nem enquanto se digita num
+campo. O slide fora de cena fica `inert`, então nada nele recebe foco ou clique. O disco
+só dá a sua volta de chegada quando a roda entra em cena, não escondido atrás da abertura.
+
+## Os dois modos da roda
 
 **Decifrar** (modo principal)
 
@@ -68,7 +83,8 @@ reduzidos à letra sem acento; espaços e pontuação atravessam a cifra intacto
 
 - No celular a ordem é leitura → disco → controles: o texto decifrado fica sempre à vista
   de quem está girando. No desktop, disco à esquerda e painel à direita.
-- Em telas largas e baixas (TV, projetor) o palco inteiro cabe sem rolagem.
+- Em TV e projetor (1366×768, 1920×1080, 2560×1440) os dois slides cabem inteiros sem
+  rolagem; em telas menores o slide rola por dentro, sem quebrar a apresentação.
 - Tema claro/escuro automático (`prefers-color-scheme`), com suporte a `data-theme` no
   elemento raiz.
 - Respeita `prefers-reduced-motion`, desligando as animações.
