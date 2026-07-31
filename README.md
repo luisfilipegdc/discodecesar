@@ -19,11 +19,23 @@ SEGREDO virando sinais e voltando.
 
 **2 · A roda** — o disco e o painel, em tela cheia.
 
-Navegação por setas do teclado, PageUp/PageDown, espaço, Home/End, pelas bolinhas ou
-pelos botões da barra. `F` (ou o botão ⛶) entra em tela cheia. As setas não trocam de
-slide enquanto o disco está em foco — ali elas giram o anel — nem enquanto se digita num
-campo. O slide fora de cena fica `inert`, então nada nele recebe foco ou clique. O disco
-só dá a sua volta de chegada quando a roda entra em cena, não escondido atrás da abertura.
+### Teclado
+
+| Tecla | Na abertura | Na roda |
+| --- | --- | --- |
+| ← → | passa de slide | **gira o anel**, um passo por toque |
+| ↑ ↓ | — | gira o anel |
+| PageUp / PageDown | passa de slide | passa de slide |
+| Espaço | avança | avança |
+| Home / End | primeiro / último slide | primeiro / último slide |
+| F | tela cheia | tela cheia |
+
+No slide da roda as setas são do disco — é o que a mão quer fazer ali — e não é preciso
+clicar nele antes. A troca de slide fica com PageUp/PageDown, Home/End, as bolinhas e os
+botões da barra. Nada disso rouba a digitação: com o cursor num campo de texto, as teclas
+voltam a ser do campo. O slide fora de cena fica `inert`, então nada nele recebe foco ou
+clique. O disco só dá a sua volta de chegada quando a roda entra em cena, não escondido
+atrás da abertura.
 
 ## Os dois modos da roda
 

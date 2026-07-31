@@ -687,7 +687,8 @@
 <!-- ============ 2 · a roda ============ -->
 <section class="slide" id="slide-2" aria-label="A roda de cifra">
   <div class="wrap">
-  <p class="titulo-slide">Disco de César <span>gire o anel de dentro até o bilhete virar português</span></p>
+  <p class="titulo-slide">Disco de César
+    <span>gire o anel de dentro até o bilhete virar português &nbsp;·&nbsp; setas ◄ ► giram a roda</span></p>
 
   <div class="stage">
     <!-- ---------- o que se lê: no celular fica acima do disco ---------- -->
@@ -1556,9 +1557,17 @@
     if (alvo && alvo.closest && alvo.closest('textarea, input, [contenteditable]')) return;
     var emBotao = alvo && alvo.closest && alvo.closest('button');
 
+    // No slide da roda as setas são do disco — é o que a mão quer fazer ali.
+    // A troca de slide fica com PageUp/PageDown, Home/End e os botões da barra.
+    var naRoda = slides[atual].id === 'slide-2';
+
     switch (ev.key) {
-      case 'ArrowRight': case 'PageDown': irPara(atual + 1); break;
-      case 'ArrowLeft': case 'PageUp': irPara(atual - 1); break;
+      case 'ArrowRight': naRoda ? definirChave(chave + 1) : irPara(atual + 1); break;
+      case 'ArrowLeft': naRoda ? definirChave(chave - 1) : irPara(atual - 1); break;
+      case 'ArrowUp': if (!naRoda) return; definirChave(chave + 1); break;
+      case 'ArrowDown': if (!naRoda) return; definirChave(chave - 1); break;
+      case 'PageDown': irPara(atual + 1); break;
+      case 'PageUp': irPara(atual - 1); break;
       case ' ': if (emBotao) return; irPara(atual + 1); break;
       case 'Home': irPara(0); break;
       case 'End': irPara(slides.length - 1); break;
